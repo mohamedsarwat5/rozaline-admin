@@ -9,7 +9,10 @@ export default function ProductCard({ product, onDelete }) {
       {/* Product Image */}
       <div className="relative h-64 bg-gray-100 flex-shrink-0">
         <img
-          src={product.colors?.[0]?.image}
+          // src={product.colors?.[0]?.image}
+          src={
+                    product.colors?.[0]?.images?.[0] ||
+                    product.colors?.[0]?.image}
           alt={product.name}
           className="w-full h-full object-cover"
         />
