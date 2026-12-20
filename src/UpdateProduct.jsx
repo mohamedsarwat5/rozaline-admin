@@ -47,11 +47,23 @@ const ProductValidationSchema = Yup.object().shape({
   inStock: Yup.boolean(),
   newArrival: Yup.boolean(),
   bestSeller: Yup.boolean(),
+  // colors: Yup.array()
+  //   .of(
+  //     Yup.object().shape({
+  //       color: Yup.string().required("Color name is required"),
+  //       image: Yup.string().trim().required("Image URL is required"),
+  //       inStock: Yup.boolean(),
+  //     }),
+  //   )
+  //   .min(1, "At least one color variant is required"),
   colors: Yup.array()
     .of(
       Yup.object().shape({
         color: Yup.string().required("Color name is required"),
-        image: Yup.string().trim().required("Image URL is required"),
+        images: Yup.array()
+          .of(Yup.string().trim().required("Image URL is required"))
+          .min(1, "At least one image is required")
+          .required("Images are required"),
         inStock: Yup.boolean(),
       }),
     )
@@ -60,101 +72,233 @@ const ProductValidationSchema = Yup.object().shape({
   availableLengths: Yup.array().of(Yup.string()),
 });
 
+// const ColorVariantRow = ({
+//   colorItem,
+//   index,
+//   values,
+//   setFieldValue,
+//   remove,
+//   isSubmitting,
+// }) => {
+//   const [previewUrl, setPreviewUrl] = useState(null);
+
+//   useEffect(() => {
+//     if (typeof colorItem.image === "string" && colorItem.image.trim() !== "") {
+//       setPreviewUrl(colorItem.image);
+//     } else {
+//       setPreviewUrl(null);
+//     }
+//   }, [colorItem.image]);
+
+//   return (
+//     <div className="flex flex-col md:flex-row items-start md:items-center gap-4 p-4 bg-slate-50/60 rounded-2xl border border-slate-200/60 hover:border-slate-300 transition-all">
+//       <div className="flex-1 w-full flex flex-col gap-1">
+//         <div className="relative">
+//           <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+//             <Palette className="w-4 h-4 text-slate-400" />
+//           </span>
+//           <Field
+//             name={`colors.${index}.color`}
+//             type="text"
+//             placeholder="Color name (e.g. Royal Blue)"
+//             className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 text-sm"
+//           />
+//         </div>
+//         <ErrorMessage
+//           name={`colors.${index}.color`}
+//           component="span"
+//           className="text-xs font-medium text-red-500"
+//         />
+//       </div>
+
+//       <div className="flex-2 w-full flex flex-col gap-1">
+//         <div className="flex items-center gap-2">
+//           <div className="relative flex-1">
+//             <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+//               <Upload className="w-4 h-4 text-slate-400" />
+//             </span>
+//             <Field
+//               name={`colors.${index}.image`}
+//               type="text"
+//               placeholder="Paste image URL here"
+//               disabled={isSubmitting}
+//               className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 text-sm"
+//             />
+//           </div>
+
+//           {previewUrl && (
+//             <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 shadow-sm">
+//               <img
+//                 src={previewUrl}
+//                 alt="Preview"
+//                 className="w-full h-full object-cover"
+//                 onError={() => setPreviewUrl(null)}
+//               />
+//             </div>
+//           )}
+//         </div>
+//         <ErrorMessage
+//           name={`colors.${index}.image`}
+//           component="span"
+//           className="text-xs font-medium text-red-500"
+//         />
+//       </div>
+
+//       <div className="flex items-center gap-2 min-w-[110px] pt-2 md:pt-0">
+//         <label className="inline-flex items-center cursor-pointer select-none">
+//           <Field
+//             type="checkbox"
+//             name={`colors.${index}.inStock`}
+//             className="sr-only peer"
+//           />
+//           <div className="relative w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:bg-indigo-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+//           <span className="ms-2 text-xs font-semibold text-slate-600">
+//             {colorItem.inStock ? "In Stock" : "OOS"}
+//           </span>
+//         </label>
+//       </div>
+
+//       {values.colors.length > 1 && (
+//         <button
+//           type="button"
+//           onClick={() => remove(index)}
+//           className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors self-end md:self-center"
+//         >
+//           <Trash2 className="w-4 h-4" />
+//         </button>
+//       )}
+//     </div>
+//   );
+// };
+
 const ColorVariantRow = ({
   colorItem,
   index,
   values,
-  setFieldValue,
   remove,
   isSubmitting,
 }) => {
-  const [previewUrl, setPreviewUrl] = useState(null);
-
-  useEffect(() => {
-    if (typeof colorItem.image === "string" && colorItem.image.trim() !== "") {
-      setPreviewUrl(colorItem.image);
-    } else {
-      setPreviewUrl(null);
-    }
-  }, [colorItem.image]);
-
   return (
-    <div className="flex flex-col md:flex-row items-start md:items-center gap-4 p-4 bg-slate-50/60 rounded-2xl border border-slate-200/60 hover:border-slate-300 transition-all">
-      <div className="flex-1 w-full flex flex-col gap-1">
-        <div className="relative">
+    <div className="flex flex-col gap-4 p-4 bg-slate-50/60 rounded-2xl border border-slate-200/60 hover:border-slate-300 transition-all">
+      {/* Color Name */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
           <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
             <Palette className="w-4 h-4 text-slate-400" />
           </span>
+
           <Field
             name={`colors.${index}.color`}
             type="text"
             placeholder="Color name (e.g. Royal Blue)"
+            disabled={isSubmitting}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 text-sm"
           />
         </div>
-        <ErrorMessage
-          name={`colors.${index}.color`}
-          component="span"
-          className="text-xs font-medium text-red-500"
-        />
+
+        {values.colors.length > 1 && (
+          <button
+            type="button"
+            onClick={() => remove(index)}
+            disabled={isSubmitting}
+            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
-      <div className="flex-[2] w-full flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Upload className="w-4 h-4 text-slate-400" />
-            </span>
-            <Field
-              name={`colors.${index}.image`}
-              type="text"
-              placeholder="Paste image URL here"
-              disabled={isSubmitting}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 text-sm"
-            />
-          </div>
+      <ErrorMessage
+        name={`colors.${index}.color`}
+        component="span"
+        className="text-xs font-medium text-red-500"
+      />
 
-          {previewUrl && (
-            <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 flex-shrink-0 bg-slate-100 shadow-sm">
-              <img
-                src={previewUrl}
-                alt="Preview"
-                className="w-full h-full object-cover"
-                onError={() => setPreviewUrl(null)}
+      {/* Images */}
+      <div>
+        <h4 className="text-sm font-semibold text-slate-700 mb-3">
+          Color Images
+        </h4>
+
+        <FieldArray name={`colors.${index}.images`}>
+          {({ push, remove: removeImage }) => (
+            <div className="space-y-3">
+              {colorItem.images?.map((image, imageIndex) => (
+                <div key={imageIndex} className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                      <Upload className="w-4 h-4 text-slate-400" />
+                    </span>
+
+                    <Field
+                      name={`colors.${index}.images.${imageIndex}`}
+                      type="text"
+                      placeholder="Paste image URL here"
+                      disabled={isSubmitting}
+                      className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 text-sm"
+                    />
+                  </div>
+
+                  {image && (
+                    <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 flex-shrink-0 bg-slate-100">
+                      <img
+                        src={image}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  {colorItem.images.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeImage(imageIndex)}
+                      disabled={isSubmitting}
+                      className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+
+              <ErrorMessage
+                name={`colors.${index}.images`}
+                component="span"
+                className="text-xs font-medium text-red-500"
               />
+
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => push("")}
+                className="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Add Another Image
+              </button>
             </div>
           )}
-        </div>
-        <ErrorMessage
-          name={`colors.${index}.image`}
-          component="span"
-          className="text-xs font-medium text-red-500"
-        />
+        </FieldArray>
       </div>
 
-      <div className="flex items-center gap-2 min-w-[110px] pt-2 md:pt-0">
+      {/* Stock */}
+      <div className="flex items-center gap-2">
         <label className="inline-flex items-center cursor-pointer select-none">
           <Field
             type="checkbox"
             name={`colors.${index}.inStock`}
             className="sr-only peer"
+            disabled={isSubmitting}
           />
+
           <div className="relative w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:bg-indigo-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+
           <span className="ms-2 text-xs font-semibold text-slate-600">
             {colorItem.inStock ? "In Stock" : "OOS"}
           </span>
         </label>
       </div>
-
-      {values.colors.length > 1 && (
-        <button
-          type="button"
-          onClick={() => remove(index)}
-          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors self-end md:self-center"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
-      )}
     </div>
   );
 };
@@ -180,7 +324,15 @@ const UpdateProductForm = () => {
     const fetchProduct = async () => {
       try {
         const response = await axios.get(`${baseUrl}/products/${id}`);
-        const enrichedColors = response.data.colors || [];
+        // const enrichedColors = response.data.colors || [];
+       const enrichedColors = (response.data.colors || []).map((color) => ({
+  ...color,
+  images: color.images?.length
+    ? color.images
+    : color.image
+      ? [color.image]
+      : [""],
+}));
 
         setProductData({
           ...response.data,
@@ -202,10 +354,15 @@ const UpdateProductForm = () => {
       const finalValues = {
         ...values,
         salePrice: values.onSale ? Number(values.salePrice) : null,
+        // colors: values.colors.map((colorItem) => ({
+        //   color: colorItem.color,
+        //   inStock: colorItem.inStock,
+        //   image: colorItem.image,
+        // })),
         colors: values.colors.map((colorItem) => ({
           color: colorItem.color,
           inStock: colorItem.inStock,
-          image: colorItem.image,
+          images: colorItem.images,
         })),
       };
 
@@ -279,8 +436,11 @@ const UpdateProductForm = () => {
           bestSeller: productData?.bestSeller ?? false,
           availableWeights: productData?.availableWeights || [],
           availableLengths: productData?.availableLengths || [],
+          // colors: productData?.colors || [
+          //   { color: "", image: "", inStock: true },
+          // ],
           colors: productData?.colors || [
-            { color: "", image: "", inStock: true },
+            { color: "", images: [""], inStock: true },
           ],
         }}
         validationSchema={ProductValidationSchema}
@@ -630,7 +790,6 @@ const UpdateProductForm = () => {
                         colorItem={colorItem}
                         index={index}
                         values={values}
-                        setFieldValue={setFieldValue}
                         remove={remove}
                         isSubmitting={isSubmitting}
                       />
@@ -641,7 +800,7 @@ const UpdateProductForm = () => {
                       onClick={() =>
                         push({
                           color: "",
-                          image: "",
+                          images: [""],
                           inStock: true,
                         })
                       }
