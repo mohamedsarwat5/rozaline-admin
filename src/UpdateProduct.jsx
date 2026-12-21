@@ -315,7 +315,7 @@ const UpdateProductForm = () => {
     "80-120 kg",
     "Up to 80 kg (Bust: 105)",
     "Up to 110 kg (Bust: 120)",
-    "one size (Bust:120)",
+    "one size (Bust: 125)",
     "Up to 110 kg",
   ];
 
