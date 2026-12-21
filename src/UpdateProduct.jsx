@@ -315,24 +315,25 @@ const UpdateProductForm = () => {
     "80-120 kg",
     "Up to 80 kg (Bust: 105)",
     "Up to 110 kg (Bust: 120)",
+    "one size (Bust:12)",
     "Up to 110 kg",
   ];
 
-  const lengthOptions = ["100", "105", "110", "150"];
+  const lengthOptions = ["100", "105", "110", "143", "150"];
 
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         const response = await axios.get(`${baseUrl}/products/${id}`);
         // const enrichedColors = response.data.colors || [];
-       const enrichedColors = (response.data.colors || []).map((color) => ({
-  ...color,
-  images: color.images?.length
-    ? color.images
-    : color.image
-      ? [color.image]
-      : [""],
-}));
+        const enrichedColors = (response.data.colors || []).map((color) => ({
+          ...color,
+          images: color.images?.length
+            ? color.images
+            : color.image
+              ? [color.image]
+              : [""],
+        }));
 
         setProductData({
           ...response.data,

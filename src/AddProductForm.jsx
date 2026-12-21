@@ -70,10 +70,11 @@ const AddProductForm = () => {
     "80-120 kg",
     "Up to 80 kg (Bust: 105)",
     "Up to 110 kg (Bust: 120)",
+    "one size (Bust:12)",
     "Up to 110 kg",
   ];
 
-  const lengthOptions = ["100", "105", "110", "150"];
+  const lengthOptions = ["100", "105", "110", "143", "150"];
 
   const defaultInitialValues = {
     name: "",
