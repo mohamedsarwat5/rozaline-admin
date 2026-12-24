@@ -123,9 +123,15 @@ const AddProductForm = () => {
 
             const { isCompressing, ...restColorItem } = colorItem;
 
+            // return {
+            //   ...restColorItem,
+            //   image: cloudinaryResponse.data.secure_url,
+            // };
+
             return {
-              ...restColorItem,
-              image: cloudinaryResponse.data.secure_url,
+              color: restColorItem.color,
+              inStock: restColorItem.inStock,
+              images: [cloudinaryResponse.data.secure_url],
             };
           }
           return colorItem;
